@@ -59,7 +59,7 @@ Fonts: Manrope (headings), Inter (body), Caveat (handwritten notes). Loaded from
 | What | Where |
 |---|---|
 | Demo posters, reels, videos (labelled "Demo", "Brand name N") | `#work` in `index.html` |
-| ~~Email and location~~ | done: zen0media@gmail.com, Calicut |
+| ~~Email and location~~ | done: zen0media.agency@gmail.com, Calicut |
 | ~~WhatsApp number~~ | done: +91 90723 74704 (nav, hero, contact, footer link to `wa.me/919072374704`) |
 | Instagram URL (`https://instagram.com/`), LinkedIn link | footer |
 | Studio location ("City, Country") | footer |

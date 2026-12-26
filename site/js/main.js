@@ -171,3 +171,19 @@ if ('IntersectionObserver' in window && !reduceMotion) {
   }, { threshold: 0.4 });
   workVideos.forEach(v => vio.observe(v));
 }
+
+// In-page links scroll without adding #section to the address, so reopening the site starts at the top.
+document.addEventListener('click', e => {
+  const link = e.target.closest('a[href^="#"]');
+  if (!link || e.metaKey || e.ctrlKey || e.shiftKey) return;
+  const id = link.getAttribute('href').slice(1);
+  const target = id && document.getElementById(id);
+  if (!target && id !== 'top') return;
+  e.preventDefault();
+  if (target) target.scrollIntoView(); else window.scrollTo({ top: 0 });
+});
+if (location.hash) {
+  history.scrollRestoration = 'manual';
+  history.replaceState(null, '', location.pathname + location.search);
+  addEventListener('load', () => window.scrollTo({ top: 0, behavior: 'instant' }));
+}
