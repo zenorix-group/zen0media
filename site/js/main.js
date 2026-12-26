@@ -3,14 +3,22 @@ document.documentElement.classList.add('js');
 // Mobile menu
 const toggle = document.querySelector('.nav__toggle');
 const menu = document.getElementById('nav-menu');
+// On phones the menu is a side drawer with a dimmed backdrop behind it.
+const backdrop = document.createElement('div');
+backdrop.className = 'nav__backdrop';
+menu.parentElement.append(backdrop);
 function setMenu(open) {
   menu.classList.toggle('is-open', open);
+  backdrop.classList.toggle('is-open', open);
+  document.documentElement.classList.toggle('menu-open', open);
   toggle.setAttribute('aria-expanded', String(open));
   toggle.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
 }
 toggle.addEventListener('click', () => setMenu(toggle.getAttribute('aria-expanded') !== 'true'));
+backdrop.addEventListener('click', () => setMenu(false));
 menu.querySelectorAll('a').forEach(a => a.addEventListener('click', () => setMenu(false)));
 document.addEventListener('keydown', e => { if (e.key === 'Escape') setMenu(false); });
+matchMedia('(min-width: 768px)').addEventListener('change', e => { if (e.matches) setMenu(false); });
 
 // Reveal on scroll
 const items = document.querySelectorAll('.reveal');
@@ -25,51 +33,38 @@ if ('IntersectionObserver' in window) {
 
 document.getElementById('year').textContent = new Date().getFullYear();
 
-// Enquiry form
-// PLACEHOLDER: no backend is connected yet. On valid submit we open the visitor's
-// email app via mailto: (honest fallback, no fake success). To connect a real form
-// service, replace the body of submitEnquiry() with a fetch() POST.
-const ENQUIRY_EMAIL = 'hello@example.com'; // TODO: replace with the official enquiry email
-
-const form = document.getElementById('enquiry-form');
-const status = document.getElementById('form-status');
-const required = [
-  ['name', 'Please enter your name.'],
-  ['brand', 'Please enter your business or brand name.'],
-  ['contact-info', 'Please enter an email or WhatsApp number.'],
-  ['message', 'Please add a short message.'],
-];
-
-function validate() {
-  let firstBad = null;
-  required.forEach(([id, msg]) => {
-    const el = document.getElementById(id);
-    const err = document.getElementById(id + '-error');
-    const bad = !el.value.trim();
-    el.setAttribute('aria-invalid', String(bad));
-    if (bad) el.setAttribute('aria-describedby', id + '-error'); else el.removeAttribute('aria-describedby');
-    err.textContent = bad ? msg : '';
-    if (bad && !firstBad) firstBad = el;
-  });
-  if (firstBad) firstBad.focus();
-  return !firstBad;
-}
-
-function submitEnquiry(data) {
-  const body = Object.entries(data).map(([k, v]) => `${k}: ${v}`).join('\n');
-  window.location.href = `mailto:${ENQUIRY_EMAIL}?subject=${encodeURIComponent('Website enquiry from ' + data.name)}&body=${encodeURIComponent(body)}`;
-}
-
-form.addEventListener('submit', e => {
-  e.preventDefault();
-  status.className = 'form__status';
-  if (!validate()) {
-    status.textContent = 'Please fix the highlighted fields.';
-    status.classList.add('is-error');
-    return;
+// Posters and reels: endless sliding rows (reels in two, moving opposite ways).
+// Each row's set is copied so the loop has no seam. Runs before the reveal and
+// video observers, which must see the copies.
+document.querySelectorAll('#posters .work-grid, #reels .reel-grid').forEach(grid => {
+  const all = [...grid.children];
+  const rows = grid.classList.contains('reel-grid') ? 2 : 1;
+  const size = Math.ceil(all.length / rows);
+  const wrap = document.createElement('div');
+  wrap.className = 'sliders';
+  for (let r = 0; r < rows; r++) {
+    const items = all.slice(r * size, (r + 1) * size);
+    const row = document.createElement('div');
+    const track = document.createElement('div');
+    row.className = 'slider';
+    track.className = 'slider__track';
+    const add = item => {
+      const copy = item.cloneNode(true);
+      copy.classList.add('is-copy');
+      copy.setAttribute('aria-hidden', 'true');
+      copy.querySelectorAll('video').forEach(v => { v.tabIndex = -1; });
+      track.append(copy);
+    };
+    items.forEach(item => { item.classList.remove('reveal'); track.append(item); });
+    // Half of the track must be at least as wide as the screen, or a gap shows.
+    const repeats = Math.max(1, Math.ceil(screen.width / (items.length * 250)));
+    for (let i = 1; i < repeats * 2; i++) items.forEach(add);
+    track.querySelectorAll('img').forEach(img => { img.loading = 'eager'; });
+    track.style.setProperty('--slide-time', (items.length * repeats * 5) + 's');
+    row.append(track);
+    wrap.append(row);
   }
-  submitEnquiry(Object.fromEntries(new FormData(form)));
-  status.textContent = 'Opening your email app with the enquiry. If nothing opens, please email us directly at ' + ENQUIRY_EMAIL + '.';
+  grid.replaceWith(wrap);
 });
 
 // --- Motion ---------------------------------------------------------------
@@ -81,7 +76,7 @@ document.querySelectorAll('.cards, .work-grid, .reel-grid, .video-grid, .steps, 
 });
 
 // Brush strokes draw when scrolled into view (hero draws on load)
-const brushes = document.querySelectorAll('.brush, .draw');
+const brushes = document.querySelectorAll('.brush');
 if (reduce || !('IntersectionObserver' in window)) {
   brushes.forEach(b => b.classList.add('drawn'));
 } else {
@@ -90,6 +85,17 @@ if (reduce || !('IntersectionObserver' in window)) {
   }), { threshold: 0.4 });
   brushes.forEach(b => bio.observe(b));
 }
+
+// Process line draws as the section arrives. The line starts fully clipped, which
+// an observer never counts as visible, so watch its wrapper instead.
+document.querySelectorAll('.path').forEach(path => {
+  const line = path.querySelector('.path__line');
+  if (reduce || !('IntersectionObserver' in window)) { line.classList.add('drawn'); return; }
+  const pio = new IntersectionObserver(es => {
+    if (es.some(en => en.isIntersecting)) { line.classList.add('drawn'); pio.disconnect(); }
+  }, { threshold: 0.4 });
+  pio.observe(path);
+});
 
 // Count-up numbers
 document.querySelectorAll('[data-count]').forEach(el => {
