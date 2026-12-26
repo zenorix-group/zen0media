@@ -1,0 +1,178 @@
+/* Look and feel. Layout rules live in styles.css; printed documents are not themed here. */
+:root { --ink: #17151a; --muted: #77727d; --line: #efedf1; --accent: #6e3699; --lavender: #f1e9fa; --canvas: #e9e7ec; }
+@media screen {
+  :root, body { background: var(--canvas); color: var(--ink); }
+  h1 { font-size: 28px; font-weight: 600; letter-spacing: -.03em; line-height: 1.2; }
+
+  .app-shell { grid-template-columns: 232px minmax(0, 1fr); background: linear-gradient(170deg, #ece3f4, #f4f3f6 46%); }
+  .sidebar { background: transparent; border: 0; gap: 18px; padding: 20px 14px; overflow-y: auto; }
+  .brand-icon { border: 0; border-radius: 12px; box-shadow: 0 2px 8px #3b2b4d14; }
+  .sidebar-toggle { position: absolute; top: 28px; right: 14px; display: grid; place-items: center; padding: 5px; border: 0; border-radius: 7px; background: transparent; color: #6d6674; }
+  .sidebar-toggle:hover { background: #fff9; }
+  .sidebar nav { gap: 18px; }
+  .nav-group { display: grid; gap: 2px; }
+  .nav-group p { margin: 0 0 6px 10px; font-size: 11.5px; color: #9a94a1; }
+  .nav-link { min-height: 36px; gap: 10px; padding: 0 12px; border: 0; border-radius: 999px; font-weight: 500; color: #38333e; }
+  .nav-link:hover { background: #ffffff90; }
+  .nav-link[aria-current="page"] { background: #fff; color: var(--ink); font-weight: 600; box-shadow: 0 2px 8px #3b2b4d0f; }
+  .sidebar-footer { border-color: #00000010; }
+  .studio-avatar { width: 36px; height: 36px; background: var(--ink); color: #fff; }
+
+  .workspace { min-width: 0; margin: 10px 10px 10px 0; padding: 10px; background: #fff; border-radius: 20px; box-shadow: 0 8px 30px #3b2b4d12; }
+  .topbar { min-height: 52px; padding: 0 10px 0 16px; border: 1px solid var(--line); border-radius: 14px; }
+  .crumbs { display: flex; align-items: center; gap: 7px; font-size: 13px; color: #a19ba8; }
+  .crumbs strong { color: var(--ink); font-weight: 600; }
+  .topbar .top-date { margin-left: auto; font-size: 12px; }
+  .topbar-actions { margin-left: 0; }
+  main { padding: 24px 16px 20px; }
+
+  .panel, .metric { border-color: var(--line); border-radius: 16px; box-shadow: none; }
+  .panel-heading h2, .crm-workspace-grid h2, .crm-section h2 { font-weight: 600; letter-spacing: -.02em; }
+  .icon-button, .basic-button { border: 0; border-radius: 999px; background: #f5f4f6; color: var(--ink); }
+  .icon-button:hover, .basic-button:hover { background: #ebe8ee; }
+  .action-button, .auth-submit { border: 0; border-radius: 999px; background: var(--ink); padding-inline: 16px; }
+  .action-button:hover, .auth-submit:hover { background: #38323f; }
+  .choice-trigger, .crm-search { border-color: var(--line); border-radius: 999px; padding-inline: 14px; }
+  .crm-field input, .crm-field textarea, .account-form input, .account-form select, .auth-card input, .crm-check-title { border-color: #e8e5eb; border-radius: 10px; }
+
+  .crm-tabs, .crm-filters { gap: 6px; border: 0; }
+  .crm-tabs button, .crm-filters button, .kind-pills button {
+    min-height: 32px; padding: 6px 15px; border: 0; border-radius: 999px; background: #f5f4f6; color: #5f5965; font-size: 12.5px; font-weight: 500;
+  }
+  .crm-tabs button:not(:disabled):hover, .crm-filters button:hover, .kind-pills button:hover { background: #ebe8ee; }
+  .crm-tabs button[aria-current="page"], .crm-filters button[aria-pressed="true"], .kind-pills button[aria-pressed="true"] { background: var(--ink); color: #fff; font-weight: 600; }
+  .kind-pills { display: flex; flex-wrap: wrap; gap: 6px; flex-basis: 100%; }
+  .client-status, .row-count, .account-role { border-radius: 999px; }
+
+  .crm-table th { background: #fff; color: #9a94a1; font-size: 12px; font-weight: 500; border-bottom: 1px solid var(--line); }
+  .crm-table tbody tr:hover { background: #faf9fb; }
+  .crm-table td a { color: var(--ink); }
+
+  .metric .tile { background: #fff; }
+  .metric:nth-child(1) { background: #e8e2fb; }
+  .metric:nth-child(2) { background: #e4f7cf; }
+  .metric:nth-child(3) { background: #ffedd0; }
+  .metric:nth-child(4) { background: #dcefff; }
+  .metric:hover:not(:disabled) { background-image: linear-gradient(#fff5, #fff5); border-color: #0000000d; }
+  .metric { border: 1px solid transparent; }
+  .metric-value { font-weight: 600; }
+  .focus-row:hover, .record-list button:hover, .finance-links button:hover { background: #f8f7f9; }
+  .week { background: transparent; border: 0; padding: 0; }
+  .day, .day:hover { border: 0; border-radius: 999px; }
+  .day:hover { background: #f5f4f6; color: var(--ink); }
+  .day.today, .day[aria-pressed="true"] { background: var(--ink); color: #fff; }
+  .day.today span, .day[aria-pressed="true"] span { color: #cfcbd4; }
+  .day.today i, .day[aria-pressed="true"] i { background: #fff; }
+  .finance-total { background: #f7f5f9; border-radius: 12px; }
+
+  .studio-calendar-grid { gap: 0; border-top: 1px solid var(--line); border-left: 1px solid var(--line); }
+  .studio-calendar-grid > span { padding: 8px 4px; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); text-align: center; font-size: 12px; }
+  .studio-calendar-grid > i { border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  .studio-calendar-grid > button {
+    display: flex; flex-direction: column; align-items: stretch; justify-content: flex-start; gap: 5px; min-width: 0; min-height: 104px; padding: 6px;
+    border: 0; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); border-radius: 0; background: #fff; text-align: left;
+  }
+  .studio-calendar-week > button { min-height: 300px; }
+  .studio-calendar-grid > button:hover { background: #faf9fb; }
+  .studio-calendar-grid > button[aria-pressed="true"] { background: #f7f3fb; box-shadow: inset 0 0 0 1.5px #b99bd6; }
+  .studio-calendar-grid > button > span:first-child { align-self: flex-start; min-width: 24px; padding: 2px 5px; border-radius: 999px; text-align: center; font-size: 12px; text-decoration: none; }
+  .studio-calendar-grid > button[aria-current="date"] > span:first-child { background: var(--ink); color: #fff; }
+  .day-events { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; min-width: 0; }
+  .day-events > small { color: var(--muted); font-size: 10.5px; }
+  .chip { display: grid; gap: 2px; padding: 4px 7px; border-radius: 8px; background: #e8e2fb; font-size: 11px; line-height: 1.3; }
+  .chip b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+  .chip small { color: #0000008a; font-size: 10px; }
+  .chip-content { background: #ffedd0; }
+  .chip-milestone { background: #d9f7e4; }
+  .chip-internal { background: #dcefff; }
+  .chip-follow-up { background: #ffdfd8; }
+  .chip-availability { background: #ecebef; }
+  .studio-calendar-week .chip { padding: 8px; }
+  .studio-calendar-week .chip b { white-space: normal; overflow-wrap: anywhere; }
+}
+@media screen and (min-width: 761px) {
+  .app-shell.narrow { grid-template-columns: 72px minmax(0, 1fr); }
+  .narrow .sidebar { padding-inline: 10px; align-items: center; }
+  .narrow .brand strong, .narrow .nav-link span, .narrow .nav-group p, .narrow .sidebar-footer div { display: none; }
+  .narrow .nav-link { justify-content: center; width: 40px; padding: 0; }
+  .narrow .sidebar-toggle { position: static; order: 1; }
+}
+@media screen and (max-width: 900px) and (min-width: 761px) { .app-shell { grid-template-columns: 200px minmax(0, 1fr); } }
+@media screen and (max-width: 760px) {
+  .app-shell { display: block; }
+  .sidebar { overflow: visible; }
+  .sidebar-toggle, .nav-group p { display: none; }
+  .sidebar nav { display: flex; flex-wrap: wrap; gap: 3px; }
+  .nav-group { display: contents; }
+  .workspace { margin: 0; border-radius: 18px 18px 0 0; padding: 8px; }
+  .top-date { display: none; }
+  .topbar-actions { margin-left: auto; }
+  main { padding: 18px 6px; }
+  .studio-calendar-grid > button { min-height: 64px; padding: 3px; }
+  .chip { height: 6px; padding: 0; overflow: hidden; }
+  .chip b, .chip small { display: none; }
+}
+@media print {
+  .workspace { margin: 0; padding: 0; }
+}
+@media screen {
+  .crm-filters > a, .crm-filters > button { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 6px 15px; border: 0; border-radius: 999px; background: #f5f4f6; color: #5f5965; font-size: 12.5px; font-weight: 500; }
+  .crm-filters > a:hover, .crm-filters > button:hover { background: #ebe8ee; }
+  .crm-filters > a[aria-current], .crm-filters > a[aria-pressed="true"], .crm-filters > button[aria-current], .crm-filters > button[aria-pressed="true"] { background: var(--ink); color: #fff; font-weight: 600; }
+  .project-view-menu { border: 0; padding: 0; }
+  .project-settings-nav > a[aria-current="page"] { background: var(--ink); color: #fff; }
+}
+@media screen {
+  .source-options { grid-column: 1 / -1; }
+  .source-options .status-choices label > span { gap: 7px; padding: 7px 13px; border: 0; border-radius: 999px; background: #f5f4f6; font-size: 12.5px; }
+  .source-options .status-choices label:hover > span { background: #ebe8ee; }
+  .source-options .status-choices input:checked + span { background: var(--ink); color: #fff; }
+}
+/* The fields area fills the side panel, so an open dropdown is not cut off below the last field. */
+.client-sheet-fields { flex: 1; }
+
+/* Form controls: one height, radius and fill for every text field and dropdown. */
+@media screen {
+  :root { --field: #f6f5f8; --field-hover: #f0eef3; }
+  .crm-field, .choice-field, .account-form label, .auth-card label { gap: 6px; }
+  .crm-field > span, .choice-label, .account-form label, .auth-card label, .status-options legend, .crm-form .status-options legend { color: #5c5763; font-size: 12px; font-weight: 500; }
+
+  .crm-field input:not([type="checkbox"]):not([type="radio"]), .crm-field textarea, .crm-field select, .crm-check-title,
+  .account-form input, .account-form select, .auth-card input, .choice-trigger, .crm-search {
+    width: 100%; height: 38px; min-height: 38px; padding: 0 12px; border: 1px solid transparent; border-radius: 10px;
+    background-color: var(--field); color: var(--ink); font-size: 13px; font-weight: 450; box-shadow: none; outline: none;
+    transition: background-color .12s, border-color .12s, box-shadow .12s;
+  }
+  .crm-field textarea { height: auto; min-height: 84px; padding: 10px 12px; line-height: 1.55; }
+  .crm-field input:not([type="checkbox"]):not([type="radio"]):hover, .crm-field textarea:hover, .account-form input:hover, .account-form select:hover, .auth-card input:hover, .choice-trigger:hover, .crm-search:hover { background-color: var(--field-hover); border-color: transparent; }
+  .crm-field input:not([type="checkbox"]):not([type="radio"]):focus, .crm-field textarea:focus, .account-form input:focus, .account-form select:focus, .auth-card input:focus,
+  .choice-trigger:focus-visible, .choice-trigger[aria-expanded="true"], .crm-search:focus-within {
+    background-color: #fff; border-color: #b794d4; box-shadow: 0 0 0 3px #8d42bf1f; outline: none;
+  }
+  .crm-search input { height: 100%; }
+  .crm-field input::placeholder, .crm-search input::placeholder { color: #a6a0ad; }
+  .crm-field input[type="number"] { appearance: textfield; -moz-appearance: textfield; font-variant-numeric: tabular-nums; }
+  .crm-field input[type="number"]::-webkit-inner-spin-button, .crm-field input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+  .crm-field input::-webkit-calendar-picker-indicator { opacity: .45; cursor: pointer; }
+  .crm-field input::-webkit-calendar-picker-indicator:hover { opacity: .9; }
+
+  .choice-trigger { width: 100%; }
+  .choice-trigger svg { color: #8b8592; transition: transform .15s; }
+  .choice-compact .choice-trigger { height: 34px; min-height: 34px; font-size: 12.5px; }
+  .choice-options { gap: 1px; margin-top: 0; padding: 5px; border: 1px solid #ebe8ee; border-radius: 12px; box-shadow: 0 12px 32px #241a2e1f, 0 2px 6px #241a2e0f; }
+  .choice-options button { min-height: 32px; padding: 6px 10px; border-radius: 8px; font-size: 13px; }
+  .choice-options button:hover, .choice-options button:focus { background: var(--field); }
+  .choice-options button:focus-visible { box-shadow: none; }
+  .choice-options button[aria-selected="true"] { background: var(--lavender); color: #4e2170; font-weight: 600; }
+
+  .content-form { max-width: 880px; padding: 22px 24px; }
+  .content-form h2 { margin-bottom: 14px; font-size: 14px; font-weight: 600; letter-spacing: -.01em; }
+  .content-form .crm-form-grid { gap: 14px 12px; }
+  .content-form section > .crm-field, .content-form .crm-form-grid + .crm-field, .content-form .crm-field + .crm-field { margin-top: 14px; }
+  .content-form .crm-form-grid > .crm-field { margin-top: 0; }
+  .invoice-line { gap: 8px; margin-bottom: 8px; }
+  .invoice-line .crm-field { margin-top: 0 !important; }
+  .invoice-line .icon-button { width: 38px; height: 38px; }
+  .invoice-line:not(:first-of-type) .crm-field > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .invoice-total { height: 38px; line-height: 38px; font-size: 20px; font-weight: 600; }
+}
