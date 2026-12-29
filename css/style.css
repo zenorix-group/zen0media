@@ -555,8 +555,8 @@ main { overflow-x: clip; }
 .hero--fan .hero__cta { gap: 10px; margin-top: 1.5em; }
 .hero--fan .btn--ghost { border: 1px solid rgba(17,16,20,.16); background: rgba(255,255,255,.7); }
 .hero--fan .btn--ghost:hover { background: #fff; }
-.fan.fan--live { --card: clamp(112px, 13.5vw, 176px); height: calc(var(--card) * 1.6 + 56px); margin-top: 36px; -webkit-mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent); mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent); }
-.fan a { aspect-ratio: 9 / 14; border: 0; border-radius: 20px; box-shadow: 0 22px 40px -18px rgba(40,20,70,.45); background: #17141c; }
+.fan.fan--live { --card: clamp(112px, 13.5vw, 176px); height: calc(var(--card) * 1.8 + 56px); margin-top: 36px; -webkit-mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent); mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent); }
+.fan a { aspect-ratio: 9 / 16; border: 0; border-radius: 20px; box-shadow: 0 22px 40px -18px rgba(40,20,70,.45); background: #17141c; }
 .fan span { left: 10px; bottom: 10px; font-weight: 500; font-size: .7rem; background: rgba(17,16,20,.4); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
 @media (max-width: 767px) {
   .hero.hero--fan { padding: 28px 18px 8px; }
@@ -572,7 +572,7 @@ main { overflow-x: clip; }
   .hero--fan .hero__cta { margin-top: 1.1em; }
   .fan.fan--live { --card: min(13vw, 19vh, 168px); margin-top: 24px; }
 }
-@media (min-width: 768px) { .hero--fan h1 { max-width: 17ch; } .fan.fan--live { height: calc(var(--card) * 1.6 + 84px); } }
+@media (min-width: 768px) { .hero--fan h1 { max-width: 17ch; } .fan.fan--live { height: calc(var(--card) * 1.8 + 84px); } }
 /* Layout: on larger screens the hero is exactly one screen; the reels take the space that is left */
 .hero--fan h1, .hero--fan .hero__lead { text-wrap: balance; }
 .hero.hero--fan { background: radial-gradient(70% 45% at 50% 108%, rgba(185,106,240,.42), transparent 70%), var(--paper); }
@@ -585,7 +585,7 @@ main { overflow-x: clip; }
   .hero--fan .hero__lead { margin: clamp(12px, 2.2vh, 24px) auto 0; max-width: 60ch; }
   .hero--fan .hero__cta { margin-top: clamp(14px, 2.6vh, 28px); }
   .fan.fan--live { flex: 1; min-height: 0; align-self: stretch; height: auto; margin: clamp(12px, 3vh, 36px) -24px 0; padding: 0; container-type: size; }
-  .fan.fan--live li { --card: min(13vw, 100cqh / 1.9, 210px); width: var(--card); top: max(6px, (100cqh - var(--card) * 1.9) / 2); }
+  .fan.fan--live li { --card: min(13vw, 100cqh / 2.15, 210px); width: var(--card); top: max(6px, (100cqh - var(--card) * 2.15) / 2); }
 }
 @media (min-width: 1024px) {
   .nav { position: relative; }
@@ -603,7 +603,7 @@ main { overflow-x: clip; }
 /* Phones: smaller intro text under the headline */
 @media (max-width: 767px) { .hero--fan .hero__lead { font-size: .9rem; line-height: 1.55; max-width: 34ch; margin-inline: auto; } }
 @media (max-width: 767px) { .hero--fan .hero__lead { text-align: justify; text-align-last: center; -webkit-hyphens: auto; hyphens: auto; text-wrap: pretty; width: min(100%, 34ch); } }
-@media (max-width: 767px) { .fan.fan--live { height: calc(var(--card) * 1.56 + 30px); } .hero.hero--fan { padding-bottom: 0; } }
+@media (max-width: 767px) { .fan.fan--live { height: calc(var(--card) * 1.78 + 30px); } .hero.hero--fan { padding-bottom: 0; } }
 /* Phones: services as an airy list instead of a cloud of pills */
 @media (max-width: 767px) {
   .services.section { padding-block: 56px; }
