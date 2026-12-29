@@ -25,7 +25,7 @@ site/
 3. **Ticker** — scrolling list of services.
 4. **Intro statement** and a strip of demo cards.
 5. **What you get** — four numbered benefits.
-6. **Services** (dark block) — Social Media Management, Creative Production.
+6. **Services** (dark block) — Social Media Marketing, Creative Production.
 7. **Work** — three separate blocks: Posters, Reels (9:16), Videos (16:9). All demo.
 8. **How we work** — Discover, Plan, Create, Improve as pinned paper notes on a dotted path.
 9. **About** — includes "Zeno Media is the creative media arm of Zenorix."

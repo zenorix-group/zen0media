@@ -33,6 +33,44 @@ if ('IntersectionObserver' in window) {
 
 document.getElementById('year').textContent = new Date().getFullYear();
 
+// Work: six highlights first, everything else behind a button. Without JS all work shows.
+(() => {
+  const work = document.getElementById('work');
+  const best = document.createElement('div');
+  best.className = 'best';
+  // A fresh pick on every visit: two of each, so the layout always lines up.
+  const pick = (selector, kind) => {
+    const all = [...work.querySelectorAll(selector)];
+    for (let n = 0; n < 2 && all.length; n++) {
+      const copy = all.splice(Math.floor(Math.random() * all.length), 1)[0].cloneNode(true);
+      copy.classList.remove('reveal');
+      copy.classList.add('best__item', 'best__item--' + kind);
+      best.append(copy);
+    }
+  };
+  pick('#posters article', 'poster');
+  pick('#reels article', 'reel');
+  pick('#videos article', 'video');
+  const more = document.createElement('button');
+  more.type = 'button';
+  more.className = 'btn btn--primary best__more';
+  const setAll = all => {
+    work.classList.toggle('work--all', all);
+    more.textContent = all ? 'Show highlights only' : 'See all work';
+    more.setAttribute('aria-expanded', String(all));
+  };
+  more.addEventListener('click', () => {
+    const all = !work.classList.contains('work--all');
+    setAll(all);
+    if (!all) work.scrollIntoView();
+  });
+  const box = work.querySelector('.container');
+  box.querySelector('.work-block').before(best);
+  box.append(more);
+  work.classList.add('work--tidy');
+  setAll(false);
+})();
+
 // Posters and reels: endless sliding rows (reels in two, moving opposite ways).
 // Each row's set is copied so the loop has no seam. Runs before the reveal and
 // video observers, which must see the copies.
@@ -187,3 +225,67 @@ if (location.hash) {
   history.replaceState(null, '', location.pathname + location.search);
   addEventListener('load', () => window.scrollTo({ top: 0, behavior: 'instant' }));
 }
+
+// Hero reels: an endless arc that keeps turning, with the clips playing.
+(() => {
+  const fan = document.querySelector('.fan');
+  if (!fan) return;
+  // A second set of cards, so they loop around well outside the screen.
+  [...fan.children].forEach(li => {
+    const copy = li.cloneNode(true);
+    copy.setAttribute('aria-hidden', 'true');
+    copy.querySelector('a').tabIndex = -1;
+    fan.append(copy);
+  });
+  const cards = [...fan.children];
+  const videos = fan.querySelectorAll('video');
+  let playing = false;
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let turn = 0, last = 0, speed = 1, goal = 1, frame = 0;
+  const place = () => {
+    const step = cards[0].offsetWidth * 1.06, n = cards.length;
+    cards.forEach((card, i) => {
+      const d = (((i - turn) % n) + n + n / 2) % n - n / 2; // cards from the centre
+      card.style.transform = `translate(-50%, 0) translate(${d * step}px, ${d * d * step * .016}px) rotate(${d * 2.2}deg)`;
+      // Only the cards on screen play.
+      const video = videos[i];
+      const seen = Math.abs(d * step) < fan.offsetWidth / 2 + step;
+      if (playing && seen && video.paused) video.play().catch(() => {});
+      else if ((!playing || !seen) && !video.paused) video.pause();
+      card.style.zIndex = 10 - Math.round(Math.abs(d));
+    });
+  };
+  const tick = now => {
+    const dt = Math.min((now - (last || now)) / 1000, .05);
+    last = now;
+    speed += (goal - speed) * Math.min(dt * 4, 1); // ease to a slow drift on hover
+    turn += dt * .35 * speed;
+    place();
+    frame = requestAnimationFrame(tick);
+  };
+  const run = on => {
+    cancelAnimationFrame(frame);
+    last = 0;
+    playing = on;
+    videos.forEach(v => { v.muted = true; });
+    place();
+    if (on) frame = requestAnimationFrame(tick);
+  };
+  fan.classList.add('fan--live');
+  place();
+  addEventListener('resize', place);
+  if (still) return;
+  fan.addEventListener('pointerenter', () => { goal = .15; });
+  fan.addEventListener('pointerleave', () => { goal = 1; });
+  new IntersectionObserver(([en]) => run(en.isIntersecting)).observe(fan);
+})();
+
+// The floating WhatsApp button steps aside while the contact section's own button is on screen.
+(() => {
+  const float = document.querySelector('.wa-float') || null;
+  const cta = document.querySelector('#contact .btn');
+  if (!cta || !('IntersectionObserver' in window)) return;
+  new IntersectionObserver(([en]) => {
+    (float || document.querySelector('.wa-float'))?.classList.toggle('is-away', en.isIntersecting);
+  }).observe(cta);
+})();
