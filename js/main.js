@@ -210,6 +210,32 @@ if ('IntersectionObserver' in window && !reduceMotion) {
   workVideos.forEach(v => vio.observe(v));
 }
 
+// Phones: no player buttons over the videos. A tap turns on sound and controls for that one.
+if (matchMedia('(hover: none), (max-width: 767px)').matches) {
+  const float = () => document.querySelector('.wa-float');
+  const close = v => { v.controls = false; v.muted = true; };
+  const sync = () => float()?.classList.toggle('is-watching', [...workVideos].some(v => v.controls));
+  workVideos.forEach(v => {
+    close(v);
+    v.addEventListener('click', () => {
+      if (v.controls) return; // already open: the player handles the tap
+      workVideos.forEach(o => { if (o !== v) close(o); });
+      v.controls = true;
+      v.muted = false;
+      v.play().catch(() => {});
+      sync();
+    });
+  });
+  if ('IntersectionObserver' in window) {
+    const off = new IntersectionObserver(es => es.forEach(en => {
+      // Leave it alone while it is playing full screen.
+      if (en.isIntersecting || document.fullscreenElement || en.target.webkitDisplayingFullscreen) return;
+      close(en.target); sync();
+    }));
+    workVideos.forEach(v => off.observe(v));
+  }
+}
+
 // In-page links scroll without adding #section to the address, so reopening the site starts at the top.
 document.addEventListener('click', e => {
   const link = e.target.closest('a[href^="#"]');
