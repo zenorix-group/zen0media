@@ -656,3 +656,4 @@ main { overflow-x: clip; }
   .foot__bottom img { width: 64px; }
   .foot__bottom p { text-align: right; font-size: .75rem; }
 }
+.wa-float.is-watching { visibility: hidden; }
