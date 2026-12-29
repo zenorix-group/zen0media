@@ -33,16 +33,20 @@ if ('IntersectionObserver' in window) {
 
 document.getElementById('year').textContent = new Date().getFullYear();
 
-// Work: six highlights first, everything else behind a button. Without JS all work shows.
-(() => {
-  const work = document.getElementById('work');
+// Home: six highlights, picked from the Work page so each piece is listed in one place only.
+const workReady = (async () => {
+  const more = document.querySelector('#work .best__more');
+  if (!more) return;
+  const res = await fetch('work.html');
+  if (!res.ok) return;
+  const page = new DOMParser().parseFromString(await res.text(), 'text/html');
   const best = document.createElement('div');
   best.className = 'best';
   // A fresh pick on every visit: two of each, so the layout always lines up.
   const pick = (selector, kind) => {
-    const all = [...work.querySelectorAll(selector)];
+    const all = [...page.querySelectorAll(selector)];
     for (let n = 0; n < 2 && all.length; n++) {
-      const copy = all.splice(Math.floor(Math.random() * all.length), 1)[0].cloneNode(true);
+      const copy = document.importNode(all.splice(Math.floor(Math.random() * all.length), 1)[0], true);
       copy.classList.remove('reveal');
       copy.classList.add('best__item', 'best__item--' + kind);
       best.append(copy);
@@ -51,59 +55,8 @@ document.getElementById('year').textContent = new Date().getFullYear();
   pick('#posters article', 'poster');
   pick('#reels article', 'reel');
   pick('#videos article', 'video');
-  const more = document.createElement('button');
-  more.type = 'button';
-  more.className = 'btn btn--primary best__more';
-  const setAll = all => {
-    work.classList.toggle('work--all', all);
-    more.textContent = all ? 'Show highlights only' : 'See all work';
-    more.setAttribute('aria-expanded', String(all));
-  };
-  more.addEventListener('click', () => {
-    const all = !work.classList.contains('work--all');
-    setAll(all);
-    if (!all) work.scrollIntoView();
-  });
-  const box = work.querySelector('.container');
-  box.querySelector('.work-block').before(best);
-  box.append(more);
-  work.classList.add('work--tidy');
-  setAll(false);
-})();
-
-// Posters and reels: endless sliding rows (reels in two, moving opposite ways).
-// Each row's set is copied so the loop has no seam. Runs before the reveal and
-// video observers, which must see the copies.
-document.querySelectorAll('#posters .work-grid, #reels .reel-grid').forEach(grid => {
-  const all = [...grid.children];
-  const rows = grid.classList.contains('reel-grid') ? 2 : 1;
-  const size = Math.ceil(all.length / rows);
-  const wrap = document.createElement('div');
-  wrap.className = 'sliders';
-  for (let r = 0; r < rows; r++) {
-    const items = all.slice(r * size, (r + 1) * size);
-    const row = document.createElement('div');
-    const track = document.createElement('div');
-    row.className = 'slider';
-    track.className = 'slider__track';
-    const add = item => {
-      const copy = item.cloneNode(true);
-      copy.classList.add('is-copy');
-      copy.setAttribute('aria-hidden', 'true');
-      copy.querySelectorAll('video').forEach(v => { v.tabIndex = -1; });
-      track.append(copy);
-    };
-    items.forEach(item => { item.classList.remove('reveal'); track.append(item); });
-    // Half of the track must be at least as wide as the screen, or a gap shows.
-    const repeats = Math.max(1, Math.ceil(screen.width / (items.length * 250)));
-    for (let i = 1; i < repeats * 2; i++) items.forEach(add);
-    track.querySelectorAll('img').forEach(img => { img.loading = 'eager'; });
-    track.style.setProperty('--slide-time', (items.length * repeats * 5) + 's');
-    row.append(track);
-    wrap.append(row);
-  }
-  grid.replaceWith(wrap);
-});
+  more.before(best);
+})().catch(() => {});
 
 // --- Motion ---------------------------------------------------------------
 const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -167,7 +120,7 @@ addEventListener('scroll', () => {
 }, { passive: true });
 header.addEventListener('focusin', () => header.classList.remove('is-hidden'));
 const links = [...document.querySelectorAll('.nav__pill a')];
-if ('IntersectionObserver' in window) {
+if ('IntersectionObserver' in window && document.body.dataset.page !== 'work') {
   const sio = new IntersectionObserver(es => es.forEach(en => {
     if (en.isIntersecting) links.forEach(a => a.toggleAttribute('aria-current', a.getAttribute('href') === '#' + en.target.id) || a.removeAttribute('aria-current'));
   }), { rootMargin: '-45% 0px -50% 0px' });
@@ -192,49 +145,52 @@ document.querySelectorAll('.note-s, .sticker').forEach(el => {
   el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end);
 });
 
-// Work videos: autoplay muted + looping while in view, paused when off-screen.
-// Visitors can unmute with the controls; unmuting one mutes the others.
-const workVideos = document.querySelectorAll('#work video');
-const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-workVideos.forEach(v => {
-  v.muted = true;
-  v.addEventListener('volumechange', () => { if (!v.muted) workVideos.forEach(o => { if (o !== v) o.muted = true; }); });
-});
-if ('IntersectionObserver' in window && !reduceMotion) {
-  const vio = new IntersectionObserver(entries => {
-    entries.forEach(en => {
-      if (en.isIntersecting) en.target.play().catch(() => {});
-      else en.target.pause();
-    });
-  }, { threshold: 0.4 });
-  workVideos.forEach(v => vio.observe(v));
-}
-
-// Phones: no player buttons over the videos. A tap turns on sound and controls for that one.
-if (matchMedia('(hover: none), (max-width: 767px)').matches) {
-  const float = () => document.querySelector('.wa-float');
-  const close = v => { v.controls = false; v.muted = true; };
-  const sync = () => float()?.classList.toggle('is-watching', [...workVideos].some(v => v.controls));
+// Runs once the videos are on the page.
+workReady.then(() => {
+  // Work videos: autoplay muted + looping while in view, paused when off-screen.
+  // Visitors can unmute with the controls; unmuting one mutes the others.
+  const workVideos = document.querySelectorAll('#work video');
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   workVideos.forEach(v => {
-    close(v);
-    v.addEventListener('click', () => {
-      if (v.controls) return; // already open: the player handles the tap
-      workVideos.forEach(o => { if (o !== v) close(o); });
-      v.controls = true;
-      v.muted = false;
-      v.play().catch(() => {});
-      sync();
-    });
+    v.muted = true;
+    v.addEventListener('volumechange', () => { if (!v.muted) workVideos.forEach(o => { if (o !== v) o.muted = true; }); });
   });
-  if ('IntersectionObserver' in window) {
-    const off = new IntersectionObserver(es => es.forEach(en => {
-      // Leave it alone while it is playing full screen.
-      if (en.isIntersecting || document.fullscreenElement || en.target.webkitDisplayingFullscreen) return;
-      close(en.target); sync();
-    }));
-    workVideos.forEach(v => off.observe(v));
+  if ('IntersectionObserver' in window && !reduceMotion) {
+    const vio = new IntersectionObserver(entries => {
+      entries.forEach(en => {
+        if (en.isIntersecting) en.target.play().catch(() => {});
+        else en.target.pause();
+      });
+    }, { threshold: 0.4 });
+    workVideos.forEach(v => vio.observe(v));
   }
-}
+
+  // Phones: no player buttons over the videos. A tap turns on sound and controls for that one.
+  if (matchMedia('(hover: none), (max-width: 767px)').matches) {
+    const float = () => document.querySelector('.wa-float');
+    const close = v => { v.controls = false; v.muted = true; };
+    const sync = () => float()?.classList.toggle('is-watching', [...workVideos].some(v => v.controls));
+    workVideos.forEach(v => {
+      close(v);
+      v.addEventListener('click', () => {
+        if (v.controls) return; // already open: the player handles the tap
+        workVideos.forEach(o => { if (o !== v) close(o); });
+        v.controls = true;
+        v.muted = false;
+        v.play().catch(() => {});
+        sync();
+      });
+    });
+    if ('IntersectionObserver' in window) {
+      const off = new IntersectionObserver(es => es.forEach(en => {
+        // Leave it alone while it is playing full screen.
+        if (en.isIntersecting || document.fullscreenElement || en.target.webkitDisplayingFullscreen) return;
+        close(en.target); sync();
+      }));
+      workVideos.forEach(v => off.observe(v));
+    }
+  }
+});
 
 // In-page links scroll without adding #section to the address, so reopening the site starts at the top.
 document.addEventListener('click', e => {
@@ -246,10 +202,15 @@ document.addEventListener('click', e => {
   e.preventDefault();
   if (target) target.scrollIntoView(); else window.scrollTo({ top: 0 });
 });
+// Arriving with a #section (from the Work page): go there once the page has settled, then tidy the address.
 if (location.hash) {
+  const target = document.getElementById(location.hash.slice(1));
   history.scrollRestoration = 'manual';
   history.replaceState(null, '', location.pathname + location.search);
-  addEventListener('load', () => window.scrollTo({ top: 0, behavior: 'instant' }));
+  addEventListener('load', () => workReady.then(() => {
+    if (target) target.scrollIntoView({ behavior: 'instant' });
+    else window.scrollTo({ top: 0, behavior: 'instant' });
+  }));
 }
 
 // Hero reels: an endless arc that keeps turning, with the clips playing.
